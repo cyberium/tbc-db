@@ -10,6 +10,7 @@ env:
   MYSQL_BIN_EXT: ".zip"
   CACHED_FOLDER: "${{github.workspace}}\\CachedFolder"
   WORK_FOLDER: "${{github.workspace}}\\WorkFolder"
+  MYSQL_SERVER_FINAL_FOLDER_NAME: "mysql-server"
 
 
 jobs:
@@ -20,9 +21,10 @@ jobs:
     steps:
       - name: "Set environmental variables"
         run: |
-          echo "FINAL_NAME=cmangos-${{env.EXPENSION}}-db" >> $env:GITHUB_ENV
           echo "MYSQL_BIN_ARCH=${{env.MYSQL_BIN_NAME}}${{env.MYSQL_BIN_EXT}}" >> $env:GITHUB_ENV
           echo "MYSQL_PREBUILD_ADR=${{env.MYSQL_BASE_PREBUILD_ADR}}${{env.MYSQL_BIN_NAME}}${{env.MYSQL_BIN_EXT}}" >> $env:GITHUB_ENV
+          $projectNames = "${{env.GITHUB_REPOSITORY}}".Split("/")
+          echo "PROJECT_NAME=cmangos-${projectNames[1]}" >> $env:GITHUB_ENV
 
       - name: Checkout DB
         uses: actions/checkout@v2
@@ -60,60 +62,67 @@ jobs:
               Write-Host "Archive ${{env.MYSQL_BIN_ARCH}} found, skipping download part..." -f Yellow;
           }
           Write-Host "Extracting ${{env.MYSQL_BIN_ARCH}}..." -f Yellow;
+          $MySQLServerFolderName="${{env.MYSQL_BIN_NAME}}"
           Expand-Archive -LiteralPath "${MysqlArchive}" -DestinationPath "${{env.WORK_FOLDER}}" | Out-Null
           Write-Host "Creating default configuration file for mysqld..." -f Yellow;
-          $DefaultConfFile = @"
-# For advice on how to change settings please see
-# http://dev.mysql.com/doc/refman/8.0/en/server-configuration-defaults.html
+          $DefaultConfFile = "# For advice on how to change settings please see`n"
+          $DefaultConfFile +="# http://dev.mysql.com/doc/refman/8.0/en/server-configuration-defaults.html`n"
+          $DefaultConfFile +="`n"
+          $DefaultConfFile +="[mysqld]`n"
+          $DefaultConfFile +="`n"
+          $DefaultConfFile +="basedir                           = "$MySQLServerFolderName"`n"
+          $DefaultConfFile +="datadir                           = `"data`"`n"
+          $DefaultConfFile +="port                              = 3306`n"
+          $BatchFile ="@echo off`n"
+          $BatchFile +="COLOR F`n"
+          $BatchFile +="echo                     ***************************`n"
+          $BatchFile +="echo                     * MySQL for CMaNGOS cores *`n"
+          $BatchFile +="echo                     * PORT : 3306             *
+          $BatchFile +="echo                     ***************************`n"
+          $BatchFile +="echo.`n"
+          $BatchFile +="echo MySQL for CMaNGOS is currently running.`n"
+          $BatchFile +="echo Do not close this windows before your CORE server!`n"
+          $BatchFile +="echo You can use '.server shutdown 1' on your server console for that.`n"
+          $BatchFile +="echo You can also close this windows by pressing CTRL + C.`n"
+          $BatchFile +="echo. `n"
+          $BatchFile +="echo.`n"
+          $BatchFile +="`n"
+          $BatchFile +="for /f %%i in ('dir /a /b $MySQLServerFolderName\data') do goto notempty`n"
+          $BatchFile +="echo First run detected!`n"
+          $BatchFile +="echo Please wait while initilizing database for first use...`n"
+          $BatchFile +="mysql-server\bin\mysqld --defaults-file=$MySQLServerFolderName\my.ini --initialize-insecure`n"
+          $BatchFile +="echo !!! YOUR ATTENTION PLEASE !!!`n"
+          $BatchFile +="echo For your security you have to set a password for root user`n"
+          $BatchFile +="echo You can do it with the following command`n"
+          $BatchFile +="echo %CD%\$MySQLServerFolderName\bin\mysql -uroot -e "SET PASSWORD = 'Your_Password';"`n"
+          $BatchFile +="`n"
+          $BatchFile +="`n"
+          $BatchFile +=":notempty`n"
+          $BatchFile +="mysql-server\bin\mysqld --defaults-file=$MySQLServerFolderName\my.ini --standalone --console`n"
+          $BatchFile +="if errorlevel 1 goto errorstarting`n"
+          $BatchFile +="goto finish`n"
+          $BatchFile +="`n"
+          $BatchFile +=":errorstarting`n"
+          $BatchFile +="echo.`n"
+          $BatchFile +="echo ERROR: the MySQL service could not be started.`n"
+          $BatchFile +="echo Please check if no other MySQL server is running.`n"
+          $BatchFile +="pause`n"
+          $BatchFile +="exit 1`n"
+          $BatchFile +="`n"
+          $BatchFile +=":finish`n"
+          $BatchFile +="echo MySQL server is now stopped.`n"
+          $BatchFile +="pause`n"
+          $BatchFile +="exit 0`n"
+          $DefaultConfFile | Out-File -FilePath "${{env.WORK_FOLDER}}\\${MySQLServerFolderName}\\my.ini" -Encoding ASCII
+          $DefaultBatFile | Out-File -FilePath "${{env.WORK_FOLDER}}\\start-server.bat" -Encoding ASCII
 
-[mysqld]
+      - name: Archive files
+        run: |
+          Write-Host "Creating ${{env.PROJECT_NAME}}..." -f Yellow;
+          Compress-Archive -LiteralPath "$ServerFolder", "${{env.WORK_FOLDER}}\\start-server.bat" -DestinationPath "${{github.workspace}}\\${{env.PROJECT_NAME}}" -Force
 
-basedir                           = "$MySQLServerFolderName"
-datadir                           = "data"
-port                              = 3306
-"@
-          $DefaultBatFile = @"
-@echo off
-COLOR F
-echo                     ***************************
-echo                     * MySQL for CMaNGOS cores *
-echo                     * PORT : 3306             *
-echo                     ***************************
-echo.
-echo MySQL for CMaNGOS is currently running.
-echo Do not close this windows before your CORE server!
-echo You can use '.server shutdown 1' on your server console for that.
-echo You can also close this windows by pressing CTRL + C.
-echo. 
-echo.
-
-for /f %%i in ('dir /a /b $MySQLServerFolderName\data') do goto notempty
-echo First run detected!
-echo Please wait while initilizing database for first use...
-mysql-server\bin\mysqld --defaults-file=$MySQLServerFolderName\my.ini --initialize-insecure
-echo !!! YOUR ATTENTION PLEASE !!!
-echo For your security you have to set a password for root user
-echo You can do it with the following command
-echo %CD%\$MySQLServerFolderName\bin\mysql -uroot -e "SET PASSWORD = 'Your_Password';"
-
-
-:notempty
-mysql-server\bin\mysqld --defaults-file=$MySQLServerFolderName\my.ini --standalone --console
-if errorlevel 1 goto errorstarting
-goto finish
-
-:errorstarting
-echo.
-echo ERROR: the MySQL service could not be started.
-echo Please check if no other MySQL server is running.
-pause
-exit 1
-
-:finish
-echo MySQL server is now stopped.
-pause
-exit 0
-"@
-
-          $DefaultConfFile | Out-File -FilePath "$ServerFolder\my.ini" -Encoding ASCII
-          $DefaultBatFile | Out-File -FilePath "$WorkFolder\start-server.bat" -Encoding ASCII
+      - name: Archive this artefact
+        uses: actions/upload-artifact@v2
+        with:
+          name: snapshot
+          path: "${{github.workspace}}\\${{env.PROJECT_NAME}}"
