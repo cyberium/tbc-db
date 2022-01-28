@@ -70,7 +70,7 @@ jobs:
           $DefaultConfFile +="`n"
           $DefaultConfFile +="[mysqld]`n"
           $DefaultConfFile +="`n"
-          $DefaultConfFile +="basedir                           = "$MySQLServerFolderName"`n"
+          $DefaultConfFile +="basedir                           = `"$MySQLServerFolderName`"`n"
           $DefaultConfFile +="datadir                           = `"data`"`n"
           $DefaultConfFile +="port                              = 3306`n"
           $BatchFile ="@echo off`n"
