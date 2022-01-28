@@ -111,7 +111,7 @@ jobs:
           $BatchFile +="echo MySQL server is now stopped.`n"
           $BatchFile +="pause`n"
           $BatchFile +="exit 0`n"
-          $DefaultConfFile | Out-File -FilePath "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_ARCH}}\my.ini" -Encoding ASCII
+          $DefaultConfFile | Out-File -FilePath "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_NAME}}\my.ini" -Encoding ASCII
           $DefaultBatFile | Out-File -FilePath "${{env.WORK_FOLDER}}\start-server.bat" -Encoding ASCII
 
       - name: Archive files
