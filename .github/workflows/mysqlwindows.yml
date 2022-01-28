@@ -24,7 +24,6 @@ jobs:
           echo "MYSQL_BIN_ARCH=${{env.MYSQL_BIN_NAME}}${{env.MYSQL_BIN_EXT}}" >> $env:GITHUB_ENV
           echo "MYSQL_PREBUILD_ADR=${{env.MYSQL_BASE_PREBUILD_ADR}}${{env.MYSQL_BIN_NAME}}${{env.MYSQL_BIN_EXT}}" >> $env:GITHUB_ENV
           $projectNames = "${{github.repository}}".Split("/")[1]
-          Write-Host "truc ${projectNames}..." -f Yellow
           echo "PROJECT_NAME=cmangos-${projectNames}" >> $env:GITHUB_ENV
 
       - name: Checkout DB
@@ -120,7 +119,7 @@ jobs:
       - name: Archive files
         run: |
           Write-Host "Creating ${{env.PROJECT_NAME}}..." -f Yellow;
-          Compress-Archive -LiteralPath "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_NAME}}, "${{env.WORK_FOLDER}}\start-server.bat" -DestinationPath "${{github.workspace}}\${{env.PROJECT_NAME}}" -Force
+          Compress-Archive -LiteralPath "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_NAME}}", "${{env.WORK_FOLDER}}\start-server.bat" -DestinationPath "${{github.workspace}}\${{env.PROJECT_NAME}}" -Force
 
       - name: Archive this artefact
         uses: actions/upload-artifact@v2
