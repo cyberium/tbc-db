@@ -122,4 +122,4 @@ jobs:
         uses: actions/upload-artifact@v2
         with:
           name: snapshot
-          path: "${{github.workspace}}\${{env.PROJECT_NAME}}.zip"
+          path: "${{github.workspace}}\\${{env.PROJECT_NAME}}.zip"
