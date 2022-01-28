@@ -61,4 +61,59 @@ jobs:
           }
           Write-Host "Extracting ${{env.MYSQL_BIN_ARCH}}..." -f Yellow;
           Expand-Archive -LiteralPath "${MysqlArchive}" -DestinationPath "${{env.WORK_FOLDER}}" | Out-Null
+          Write-Host "Creating default configuration file for mysqld..." -f Yellow;
+          $DefaultConfFile = @"
+# For advice on how to change settings please see
+# http://dev.mysql.com/doc/refman/8.0/en/server-configuration-defaults.html
 
+[mysqld]
+
+basedir                           = "$MySQLServerFolderName"
+datadir                           = "data"
+port                              = 3306
+"@
+          $DefaultBatFile = @"
+@echo off
+COLOR F
+echo                     ***************************
+echo                     * MySQL for CMaNGOS cores *
+echo                     * PORT : 3306             *
+echo                     ***************************
+echo.
+echo MySQL for CMaNGOS is currently running.
+echo Do not close this windows before your CORE server!
+echo You can use '.server shutdown 1' on your server console for that.
+echo You can also close this windows by pressing CTRL + C.
+echo. 
+echo.
+
+for /f %%i in ('dir /a /b $MySQLServerFolderName\data') do goto notempty
+echo First run detected!
+echo Please wait while initilizing database for first use...
+mysql-server\bin\mysqld --defaults-file=$MySQLServerFolderName\my.ini --initialize-insecure
+echo !!! YOUR ATTENTION PLEASE !!!
+echo For your security you have to set a password for root user
+echo You can do it with the following command
+echo %CD%\$MySQLServerFolderName\bin\mysql -uroot -e "SET PASSWORD = 'Your_Password';"
+
+
+:notempty
+mysql-server\bin\mysqld --defaults-file=$MySQLServerFolderName\my.ini --standalone --console
+if errorlevel 1 goto errorstarting
+goto finish
+
+:errorstarting
+echo.
+echo ERROR: the MySQL service could not be started.
+echo Please check if no other MySQL server is running.
+pause
+exit 1
+
+:finish
+echo MySQL server is now stopped.
+pause
+exit 0
+"@
+
+          $DefaultConfFile | Out-File -FilePath "$ServerFolder\my.ini" -Encoding ASCII
+          $DefaultBatFile | Out-File -FilePath "$WorkFolder\start-server.bat" -Encoding ASCII
