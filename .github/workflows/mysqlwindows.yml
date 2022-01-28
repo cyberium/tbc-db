@@ -36,9 +36,8 @@ jobs:
           repository: ${{env.CORE_REPO}}
           path: ${{env.REPO_DIR}}
 
-      - name: Build MySQL server
+      - name: Download official mysql prebuild server
         run: |
-          cd ${{github.workspace}}
           # create the work and cache folder
           md -Force "${{env.CACHED_FOLDER}}"| Out-Null
           md -Force "${{env.WORK_FOLDER}}"| Out-Null
@@ -46,7 +45,6 @@ jobs:
           $MysqlArchive = Join-Path ${{env.CACHED_FOLDER}} ${{env.MYSQL_BIN_ARCH}}
           if (-not(Test-Path -Path ${MysqlArchive} -PathType Leaf))
           {
-              Write-Host "Downloading official file ${{env.MYSQL_BIN_ARCH}}..." -f Yellow
               try
               {
                   (New-Object System.Net.WebClient).DownloadFile("${{env.MYSQL_PREBUILD_ADR}}", "${MysqlArchive}");
@@ -57,20 +55,20 @@ jobs:
                 exit 1
               }
           }
-          else
-          {
-              Write-Host "Archive ${{env.MYSQL_BIN_ARCH}} found, skipping download part..." -f Yellow;
-          }
-          Write-Host "Extracting ${{env.MYSQL_BIN_ARCH}}..." -f Yellow;
-          $MySQLServerFolderName="${{env.MYSQL_BIN_NAME}}"
+
+      - name: Extract MySQL archive
+        run: |
+          $MysqlArchive = Join-Path ${{env.CACHED_FOLDER}} ${{env.MYSQL_BIN_ARCH}}
           Expand-Archive -LiteralPath "${MysqlArchive}" -DestinationPath "${{env.WORK_FOLDER}}" | Out-Null
-          Write-Host "Creating default configuration file for mysqld..." -f Yellow;
+
+      - name: Add default config files and batch file
+        run: |
           $DefaultConfFile = "# For advice on how to change settings please see`n"
           $DefaultConfFile +="# http://dev.mysql.com/doc/refman/8.0/en/server-configuration-defaults.html`n"
           $DefaultConfFile +="`n"
           $DefaultConfFile +="[mysqld]`n"
           $DefaultConfFile +="`n"
-          $DefaultConfFile +="basedir                           = `"$MySQLServerFolderName`"`n"
+          $DefaultConfFile +="basedir                           = `"${{env.MYSQL_BIN_NAME}}`"`n"
           $DefaultConfFile +="datadir                           = `"data`"`n"
           $DefaultConfFile +="port                              = 3306`n"
           $BatchFile ="@echo off`n"
@@ -87,18 +85,18 @@ jobs:
           $BatchFile +="echo. `n"
           $BatchFile +="echo.`n"
           $BatchFile +="`n"
-          $BatchFile +="for /f %%i in ('dir /a /b $MySQLServerFolderName\data') do goto notempty`n"
+          $BatchFile +="for /f %%i in ('dir /a /b ${{env.MYSQL_BIN_NAME}}\data') do goto notempty`n"
           $BatchFile +="echo First run detected!`n"
           $BatchFile +="echo Please wait while initilizing database for first use...`n"
-          $BatchFile +="mysql-server\bin\mysqld --defaults-file=$MySQLServerFolderName\my.ini --initialize-insecure`n"
+          $BatchFile +="mysql-server\bin\mysqld --defaults-file=${{env.MYSQL_BIN_NAME}}\my.ini --initialize-insecure`n"
           $BatchFile +="echo !!! YOUR ATTENTION PLEASE !!!`n"
           $BatchFile +="echo For your security you have to set a password for root user`n"
           $BatchFile +="echo You can do it with the following command`n"
-          $BatchFile +="echo %CD%\$MySQLServerFolderName\bin\mysql -uroot -e `"SET PASSWORD = 'Your_Password';`"`n"
+          $BatchFile +="echo %CD%\${{env.MYSQL_BIN_NAME}}\bin\mysql -uroot -e `"SET PASSWORD = 'Your_Password';`"`n"
           $BatchFile +="`n"
           $BatchFile +="`n"
           $BatchFile +=":notempty`n"
-          $BatchFile +="mysql-server\bin\mysqld --defaults-file=$MySQLServerFolderName\my.ini --standalone --console`n"
+          $BatchFile +="mysql-server\bin\mysqld --defaults-file=${{env.MYSQL_BIN_NAME}}\my.ini --standalone --console`n"
           $BatchFile +="if errorlevel 1 goto errorstarting`n"
           $BatchFile +="goto finish`n"
           $BatchFile +="`n"
@@ -113,16 +111,15 @@ jobs:
           $BatchFile +="echo MySQL server is now stopped.`n"
           $BatchFile +="pause`n"
           $BatchFile +="exit 0`n"
-          $DefaultConfFile | Out-File -FilePath "${{env.WORK_FOLDER}}\${MySQLServerFolderName}\\my.ini" -Encoding ASCII
+          $DefaultConfFile | Out-File -FilePath "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_ARCH}}\my.ini" -Encoding ASCII
           $DefaultBatFile | Out-File -FilePath "${{env.WORK_FOLDER}}\start-server.bat" -Encoding ASCII
 
       - name: Archive files
         run: |
-          Write-Host "Creating ${{env.PROJECT_NAME}}..." -f Yellow;
           Compress-Archive -LiteralPath "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_NAME}}", "${{env.WORK_FOLDER}}\start-server.bat" -DestinationPath "${{github.workspace}}\${{env.PROJECT_NAME}}" -Force
 
       - name: Archive this artefact
         uses: actions/upload-artifact@v2
         with:
           name: snapshot
-          path: "${{github.workspace}}\\${{env.PROJECT_NAME}}"
+          path: "${{github.workspace}}\${{env.PROJECT_NAME}}.zip"
