@@ -77,7 +77,7 @@ jobs:
           $BatchFile +="COLOR F`n"
           $BatchFile +="echo                     ***************************`n"
           $BatchFile +="echo                     * MySQL for CMaNGOS cores *`n"
-          $BatchFile +="echo                     * PORT : 3306             *
+          $BatchFile +="echo                     * PORT : 3306             *`n"
           $BatchFile +="echo                     ***************************`n"
           $BatchFile +="echo.`n"
           $BatchFile +="echo MySQL for CMaNGOS is currently running.`n"
@@ -94,7 +94,7 @@ jobs:
           $BatchFile +="echo !!! YOUR ATTENTION PLEASE !!!`n"
           $BatchFile +="echo For your security you have to set a password for root user`n"
           $BatchFile +="echo You can do it with the following command`n"
-          $BatchFile +="echo %CD%\$MySQLServerFolderName\bin\mysql -uroot -e "SET PASSWORD = 'Your_Password';"`n"
+          $BatchFile +="echo %CD%\$MySQLServerFolderName\bin\mysql -uroot -e `"SET PASSWORD = 'Your_Password';`"`n"
           $BatchFile +="`n"
           $BatchFile +="`n"
           $BatchFile +=":notempty`n"
