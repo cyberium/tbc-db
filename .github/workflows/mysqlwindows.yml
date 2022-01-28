@@ -47,7 +47,7 @@ jobs:
               Write-Host "Downloading official file ${{env.MYSQL_BIN_ARCH}}..." -f Yellow
               try
               {
-                  (New-Object System.Net.WebClient).DownloadFile("${{env.MYSQL_PREBUILD_ADR}}", "${{env.CACHED_FOLDER}}");
+                  (New-Object System.Net.WebClient).DownloadFile("${{env.MYSQL_PREBUILD_ADR}}", "${MysqlArchive}");
               }
               catch [Net.WebException]
               {
