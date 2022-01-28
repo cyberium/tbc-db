@@ -1,0 +1,64 @@
+name: Windows build
+
+on: [push]
+
+env:
+  CORE_REPO: cmangos/mangos-tbc
+  EXPENSION: "classic"
+  MYSQL_BIN_NAME: "mysql-8.0.28-winx64"
+  MYSQL_BASE_PREBUILD_ADR: "https://dev.mysql.com/get/Downloads/MySQL-8.0/"
+  MYSQL_BIN_EXT: ".zip"
+  CACHED_FOLDER: "${{github.workspace}}/CachedFolder"
+  WORK_FOLDER: "${{github.workspace}}/WorkFolder"
+
+
+jobs:
+  build:
+
+    runs-on: windows-2019
+
+    steps:
+      - name: "Set environmental variables"
+        run: |
+          echo "FINAL_NAME=cmangos-${{env.EXPENSION}}-db" >> $env:GITHUB_ENV
+          echo "MYSQL_BIN_ARCH=${{env.MYSQL_BIN_NAME}}${{env.MYSQL_BIN_EXT}}" >> $env:GITHUB_ENV
+          echo "MYSQL_PREBUILD_ADR=${{env.MYSQL_BASE_PREBUILD_ADR}}${{env.MYSQL_BIN_NAME}}${{env.MYSQL_BIN_EXT}}" >> $env:GITHUB_ENV
+
+      - name: Checkout DB
+        uses: actions/checkout@v2
+        with:
+          path: ${{env.REPO_DIR}}
+      - name: Checkout CORE
+        uses: actions/checkout@v2
+        with:
+          repository: ${{env.CORE_REPO}}
+          path: ${{env.REPO_DIR}}
+
+      - name: Build MySQL server
+        run: |
+          cd ${{github.workspace}}
+          # create the work and cache folder
+          md -Force "${{env.CACHED_FOLDER}}"| Out-Null
+          md -Force "${{env.WORK_FOLDER}}"| Out-Null
+          # download file and put it in WORK_FOLDER if not exist
+          $MysqlArchive = Join-Path ${{env.CACHED_FOLDER}} ${{env.MYSQL_BIN_ARCH}}
+          if (-not(Test-Path -Path ${MysqlArchive} -PathType Leaf))
+          {
+              Write-Host "Downloading official file ${{env.MYSQL_BIN_ARCH}}..." -f Yellow
+              try
+              {
+                  (New-Object System.Net.WebClient).DownloadFile("${{env.MYSQL_PREBUILD_ADR}}", "${{env.CACHED_FOLDER}}");
+              }
+              catch [Net.WebException]
+              {
+                Write-Host $_.Exception.ToString()
+                exit
+              }
+          }
+          else
+          {
+              Write-Host "Archive ${{env.MYSQL_BIN_ARCH}} found, skipping download part..." -f Yellow;
+          }
+          Write-Host "Extracting ${{env.MYSQL_BIN_ARCH}}..." -f Yellow;
+          Expand-Archive -LiteralPath "${{env.CACHED_FOLDER}}/${{env.MYSQL_BIN_ARCH}}" -DestinationPath "${{env.WORK_FOLDER}}" | Out-Null
+
