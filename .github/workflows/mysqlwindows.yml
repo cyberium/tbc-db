@@ -49,8 +49,8 @@ jobs:
           path: "${{env.CACHED_FOLDER}}"
           key: ${{ runner.os }}-${{ hashFiles('.github/workflows/mysqlwindows.yml') }}
 
-      - name: Setup tmate session
-        uses: mxschmitt/action-tmate@v3
+#      - name: Setup tmate session
+#        uses: mxschmitt/action-tmate@v3
 
       - if: steps.cache-mysqldownload.outputs.cache-hit != 'true'
         name: Download official mysql prebuild server
@@ -138,10 +138,14 @@ jobs:
           {
             Start-Sleep -s 5
             mysql -uroot --connect-timeout=2 -s -e';'
-            if ($LastExitCode -eq 0 -or $count -gt 10)
-              break
+            if ($LastExitCode -eq 0 -or $count -gt 10) { break }
             $count = $count + 1
           }
+
+      - name: Stopping mysql server
+        run: |
+          Stop-Process -Name mysqld
+          Start-Sleep -s 20
 
       - name: Archive files
         run: |
