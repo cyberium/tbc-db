@@ -47,8 +47,8 @@ jobs:
           path: "${{env.CACHED_FOLDER}}"
           key: ${{ runner.os }}-${{ hashFiles('.github/workflows/mysqlwindows.yml') }}
 
-      - name: Setup upterm session
-        uses: lhotari/action-upterm@v1
+      - name: Setup tmate session
+        uses: mxschmitt/action-tmate@v3
 
       - if: steps.cache-mysqldownload.outputs.cache-hit != 'true'
         name: Download official mysql prebuild server
