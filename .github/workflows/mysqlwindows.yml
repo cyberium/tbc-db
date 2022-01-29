@@ -25,22 +25,31 @@ jobs:
           echo "MYSQL_PREBUILD_ADR=${{env.MYSQL_BASE_PREBUILD_ADR}}${{env.MYSQL_BIN_NAME}}${{env.MYSQL_BIN_EXT}}" >> $env:GITHUB_ENV
           $projectNames = "${{github.repository}}".Split("/")[1]
           echo "PROJECT_NAME=cmangos-${projectNames}" >> $env:GITHUB_ENV
+          # create the work and cache folder
+          md -Force "${{env.CACHED_FOLDER}}"| Out-Null
+          md -Force "${{env.WORK_FOLDER}}"| Out-Null
 
       - name: Checkout DB
         uses: actions/checkout@v2
         with:
           path: ${{env.REPO_DIR}}
+
       - name: Checkout CORE
         uses: actions/checkout@v2
         with:
           repository: ${{env.CORE_REPO}}
           path: ${{env.REPO_DIR}}
 
-      - name: Download official mysql prebuild server
+      - name: Cache MySQL official zip
+        uses: actions/cache@v2
+        id: cache-mysqldownload
+        with:
+          path: "${{env.CACHED_FOLDER}}"
+          key: ${{ runner.os }}-${{ hashFiles('.github/workflows/mysqlwindows.yml') }}
+
+      - if: steps.cache-mysqldownload.outputs.cache-hit != 'true'
+        name: Download official mysql prebuild server
         run: |
-          # create the work and cache folder
-          md -Force "${{env.CACHED_FOLDER}}"| Out-Null
-          md -Force "${{env.WORK_FOLDER}}"| Out-Null
           # download file and put it in WORK_FOLDER if not exist
           $MysqlArchive = Join-Path ${{env.CACHED_FOLDER}} ${{env.MYSQL_BIN_ARCH}}
           if (-not(Test-Path -Path ${MysqlArchive} -PathType Leaf))
@@ -113,6 +122,21 @@ jobs:
           $BatchFile +="exit 0`n"
           $DefaultConfFile | Out-File -FilePath "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_NAME}}\my.ini" -Encoding ASCII
           $DefaultBatFile | Out-File -FilePath "${{env.WORK_FOLDER}}\start-server.bat" -Encoding ASCII
+
+      - name: Start mysql server
+        run: |
+          cd ${{env.WORK_FOLDER}}
+          $env:Path = "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_NAME}}\bin;$env:Path";
+          Start-Process "start-server"
+          $count = 0
+          while(true)
+          {
+            Start-Sleep -s 5
+            mysql -uroot --connect-timeout=2 -s -e';'
+            if ($LastExitCode -eq 0 -or $count -gt 10)
+              break
+            $count = $count + 1
+          }
 
       - name: Archive files
         run: |
