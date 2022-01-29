@@ -132,7 +132,7 @@ jobs:
         run: |
           cd ${{env.WORK_FOLDER}}
           $env:Path = "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_NAME}}\bin;$env:Path";
-          Start-Process "start-server"
+          Start-Process "start-server.bat"
           $count = 0
           while(true)
           {
