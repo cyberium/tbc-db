@@ -128,6 +128,9 @@ jobs:
           $DefaultConfFile | Out-File -FilePath "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_NAME}}\my.ini" -Encoding ASCII
           $DefaultBatFile | Out-File -FilePath "${{env.WORK_FOLDER}}\start-server.bat" -Encoding ASCII
 
+      - name: Setup tmate session
+        uses: mxschmitt/action-tmate@v3
+
       - name: Start mysql server
         run: |
           cd ${{env.WORK_FOLDER}}
