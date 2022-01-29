@@ -4,6 +4,8 @@ on: [push]
 
 env:
   CORE_REPO: cmangos/mangos-tbc
+  CORE_FOLDER: "${{github.workspace}}\\core"
+  DB_FOLDER: "${{github.workspace}}\\db"
   EXPENSION: "classic"
   MYSQL_BIN_NAME: "mysql-8.0.28-winx64"
   MYSQL_BASE_PREBUILD_ADR: "https://dev.mysql.com/get/Downloads/MySQL-8.0/"
@@ -32,13 +34,13 @@ jobs:
       - name: Checkout DB
         uses: actions/checkout@v2
         with:
-          path: ${{env.REPO_DIR}}
+          path: ${{env.DB_FOLDER}}
 
       - name: Checkout CORE
         uses: actions/checkout@v2
         with:
           repository: ${{env.CORE_REPO}}
-          path: ${{env.REPO_DIR}}
+          path: ${{env.CORE_FOLDER}}
 
       - name: Cache MySQL official zip
         uses: actions/cache@v2
