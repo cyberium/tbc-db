@@ -133,8 +133,9 @@ jobs:
 
       - name: Start mysql server
         run: |
+          cd ${{env.WORK_FOLDER}}
           $env:Path = "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_NAME}}\bin;$env:Path";
-          Start-Process "${{env.WORK_FOLDER}}\start-server.bat" -WorkingDirectory ${{env.WORK_FOLDER}}"
+          Start-Process "start-server.bat" -WorkingDirectory "${{env.WORK_FOLDER}}"
           $count = 0
           while(true)
           {
