@@ -12,7 +12,6 @@ env:
   MYSQL_BIN_EXT: ".zip"
   CACHED_FOLDER: "${{github.workspace}}\\CachedFolder"
   WORK_FOLDER: "${{github.workspace}}\\WorkFolder"
-  MYSQL_SERVER_FINAL_FOLDER_NAME: "mysql-server"
 
 
 jobs:
@@ -135,7 +134,7 @@ jobs:
         run: |
           cd ${{env.WORK_FOLDER}}
           $env:Path = "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_NAME}}\bin;$env:Path";
-          Start-Process "start-server.bat" -WorkingDirectory "${{env.WORK_FOLDER}}"
+          Start-Process "cmd /c start-server.bat"
           $count = 0
           while(true)
           {
