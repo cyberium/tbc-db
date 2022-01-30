@@ -187,13 +187,13 @@ jobs:
         run: |
           $env:Path = "${{env.WORK_FOLDER}}\${{env.MYSQL_FINAL_SERVER_FOLDER}}\bin;$env:Path";
           $finalFullDBFolder="${{env.WORK_FOLDER}}\sql"
-          md "${finalFullDBFolder}"
+          md -Force "${finalFullDBFolder}" | Out-Null
           echo "FINAL_SQL_FOLDER=${finalFullDBFolder}" >> $env:GITHUB_ENV
           $env:MYSQL_PWD="${{env.MYSQL_DEFAULT_ROOT}}";
-          cmd /c 'mysqldump -u root ${{env.WORLD_DB_NAME}} > ${finalFullDBFolder}\${{env.WORLD_DB_NAME}}.sql';
-          cmd /c 'mysqldump -u root ${{env.CHAR_DB_NAME}} > ${finalFullDBFolder}\${{env.CHAR_DB_NAME}}.sql';
-          cmd /c 'mysqldump -u root ${{env.REALM_DB_NAME}} > ${finalFullDBFolder}\${{env.REALM_DB_NAME}}.sql';
-          cmd /c 'mysqldump -u root ${{env.LOGS_DB_NAME}} > ${finalFullDBFolder}\${{env.LOGS_DB_NAME}}.sql';
+          mysqldump -u root ${{env.WORLD_DB_NAME}} > "${finalFullDBFolder}\${{env.WORLD_DB_NAME}}.sql";
+          mysqldump -u root ${{env.CHAR_DB_NAME}} > "${finalFullDBFolder}\${{env.CHAR_DB_NAME}}.sql";
+          mysqldump -u root ${{env.REALM_DB_NAME}} > "${finalFullDBFolder}\${{env.REALM_DB_NAME}}.sql";
+          mysqldump -u root ${{env.LOGS_DB_NAME}} > "${finalFullDBFolder}\${{env.LOGS_DB_NAME}}.sql";
 
       - name: Stopping mysql server
         run: |
