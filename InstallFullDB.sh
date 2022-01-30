@@ -1203,16 +1203,10 @@ function apply_locales()
 {
   if [ "$LOCALES" == "YES" ]; then
     echo "> Trying to apply locales data (May take some minutes) ..."
-    for UPDATEFILE in ${ADDITIONAL_PATH}locales/*.sql
-    do
-      if [ -e "$UPDATEFILE" ]; then
-        for UPDATE in ${ADDITIONAL_PATH}locales/*.sql
-        do
-          if ! execute_sql_file "$WORLD_DB_NAME" "$UPDATE" "  - Applying $UPDATE"; then
-            false
-            return
-          fi
-        done
+    for UPDATE in ${ADDITIONAL_PATH}locales/*.sql;do
+      if ! execute_sql_file "$WORLD_DB_NAME" "$UPDATE" "  - Applying $UPDATE"; then
+        false
+        return
       fi
     done
   fi
