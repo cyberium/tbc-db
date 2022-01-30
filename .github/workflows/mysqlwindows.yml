@@ -27,9 +27,9 @@ jobs:
           $projectNames = "${{github.repository}}".Split("/")[1]
           echo "PROJECT_NAME=cmangos-${projectNames}" >> $env:GITHUB_ENV
           echo "WORLD_DB_NAME=${projectNames}mangos" >> $env:GITHUB_ENV
-          echo "CHAR_DB_NAME=${projectNames}mangos" >> $env:GITHUB_ENV
-          echo "REALM_DB_NAME=${projectNames}mangos" >> $env:GITHUB_ENV
-          echo "LOGS_DB_NAME=${projectNames}mangos" >> $env:GITHUB_ENV
+          echo "CHAR_DB_NAME=${projectNames}characters" >> $env:GITHUB_ENV
+          echo "REALM_DB_NAME=${projectNames}realmd" >> $env:GITHUB_ENV
+          echo "LOGS_DB_NAME=${projectNames}logs" >> $env:GITHUB_ENV
           echo "EXPENSION_NAME=${projectNames}" >> $env:GITHUB_ENV
           # create the work and cache folder
           md -Force "${{env.CACHED_FOLDER}}"| Out-Null
