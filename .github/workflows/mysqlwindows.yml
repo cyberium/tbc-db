@@ -27,6 +27,11 @@ jobs:
           echo "MYSQL_PREBUILD_ADR=${{env.MYSQL_BASE_PREBUILD_ADR}}${{env.MYSQL_BIN_NAME}}${{env.MYSQL_BIN_EXT}}" >> $env:GITHUB_ENV
           $projectNames = "${{github.repository}}".Split("/")[1]
           echo "PROJECT_NAME=cmangos-${projectNames}" >> $env:GITHUB_ENV
+          echo "WORLD_DB_NAME=${projectNames}mangos" >> $env:GITHUB_ENV
+          echo "CHAR_DB_NAME=${projectNames}mangos" >> $env:GITHUB_ENV
+          echo "REALM_DB_NAME=${projectNames}mangos" >> $env:GITHUB_ENV
+          echo "LOGS_DB_NAME=${projectNames}mangos" >> $env:GITHUB_ENV
+          echo "EXPENSION_NAME=${projectNames}" >> $env:GITHUB_ENV
           # create the work and cache folder
           md -Force "${{env.CACHED_FOLDER}}"| Out-Null
           md -Force "${{env.WORK_FOLDER}}"| Out-Null
@@ -126,8 +131,8 @@ jobs:
           $DefaultConfFile | Out-File -FilePath "${{env.WORK_FOLDER}}\${{env.MYSQL_FINAL_SERVER_FOLDER}}\my.ini" -Encoding ASCII
           $BatchFile | Out-File -FilePath "${{env.WORK_FOLDER}}\start-server.bat" -Encoding ASCII
 
-      - name: Setup tmate session
-        uses: mxschmitt/action-tmate@v3
+#      - name: Setup tmate session
+#        uses: mxschmitt/action-tmate@v3
 
       - name: Start mysql server
         run: |
@@ -154,11 +159,34 @@ jobs:
             }
             $count = $count + 1
           }
+          mysql -uroot -e "SET PASSWORD = 'cmangos';"
+
+      - name: Building InstallFullDB config file
+        run: |
+          $corePath=${{env.CORE_FOLDER}} -replace '\\','/'
+          $configs = "MYSQL_HOST=`"localhost`"`n"
+          $configs += "WORLD_DB_NAME=`"${{env.WORLD_DB_NAME}}`"`n"
+          $configs += "CHAR_DB_NAME=`"${{env.CHAR_DB_NAME}}`"`n"
+          $configs += "REALM_DB_NAME=`"${{env.REALM_DB_NAME}}`"`n"
+          $configs += "LOGS_DB_NAME=`"${{env.REALM_DB_NAME}}`"`n"
+          $configs += "MYSQL_USERNAME=`"mangos`"`n"
+          $configs += "MYSQL_PASSWORD=`"mangos`"`n"
+          $configs += "CORE_PATH=`"${coreFolder}`"`n"
+          $configs += "MYSQL_PATH=`"mysql`"`n"
+          $configs += "DEV_UPDATES=`"NO`"`n"
+          $configs += "LOCALES=`"YES`"`n"
+          $configs += "FORCE_WAIT=`"NO`"`n"
+          $configs | Out-File -FilePath "${{env.DB_FOLDER}}\InstallFullDB.config" -Encoding ASCII
+
+      - name: Build ${{env.EXPENSION_NAME}}
+        run: |
+          cd ${{env.DB_FOLDER}}
+          bash InstallFullDB.sh -InstallAll root cmangos DeleteAll;
 
       - name: Stopping mysql server
         run: |
           Stop-Process -Name mysqld
-          Start-Sleep -s 20
+          Start-Sleep -s 10
 
       - name: Archive files
         run: |
