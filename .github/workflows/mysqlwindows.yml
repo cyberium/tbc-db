@@ -6,14 +6,13 @@ env:
   CORE_REPO: cmangos/mangos-tbc
   CORE_FOLDER: "${{github.workspace}}\\core"
   DB_FOLDER: "${{github.workspace}}\\db"
-  EXPENSION: "classic"
   MYSQL_BIN_NAME: "mysql-8.0.28-winx64"
   MYSQL_BASE_PREBUILD_ADR: "https://dev.mysql.com/get/Downloads/MySQL-8.0/"
   MYSQL_BIN_EXT: ".zip"
+  MYSQL_FINAL_SERVER_FOLDER: "mysql-server"
+  MYSQL_DEFAULT_ROOT: "cmangos"
   CACHED_FOLDER: "${{github.workspace}}\\CachedFolder"
   WORK_FOLDER: "${{github.workspace}}\\WorkFolder"
-  MYSQL_FINAL_SERVER_FOLDER: "mysql-server"
-
 
 jobs:
   build:
@@ -159,7 +158,7 @@ jobs:
             }
             $count = $count + 1
           }
-          mysql -uroot -e "SET PASSWORD = 'cmangos';"
+          mysql -uroot -e "SET PASSWORD = '${{env.MYSQL_DEFAULT_ROOT}}';"
 
       - name: Building InstallFullDB config file
         run: |
@@ -168,7 +167,7 @@ jobs:
           $configs += "WORLD_DB_NAME=`"${{env.WORLD_DB_NAME}}`"`n"
           $configs += "CHAR_DB_NAME=`"${{env.CHAR_DB_NAME}}`"`n"
           $configs += "REALM_DB_NAME=`"${{env.REALM_DB_NAME}}`"`n"
-          $configs += "LOGS_DB_NAME=`"${{env.REALM_DB_NAME}}`"`n"
+          $configs += "LOGS_DB_NAME=`"${{env.LOGS_DB_NAME}}`"`n"
           $configs += "MYSQL_USERNAME=`"mangos`"`n"
           $configs += "MYSQL_PASSWORD=`"mangos`"`n"
           $configs += "CORE_PATH=`"${corePath}`"`n"
@@ -181,7 +180,18 @@ jobs:
       - name: Build ${{env.EXPENSION_NAME}}
         run: |
           cd ${{env.DB_FOLDER}}
-          bash InstallFullDB.sh -InstallAll root cmangos DeleteAll;
+          bash InstallFullDB.sh -InstallAll root ${{env.MYSQL_DEFAULT_ROOT}} DeleteAll;
+
+      - name: Dumping all dbs
+        run: |
+          $finalFullDBFolder="${{env.WORK_FOLDER}}\sql"
+          md "${finalFullDBFolder}"
+          echo "FINAL_SQL_FOLDER=${finalFullDBFolder}" >> $env:GITHUB_ENV
+          $env:MYSQL_PWD="${{env.MYSQL_DEFAULT_ROOT}}";
+          cmd /c 'mysqldump -u root ${{env.WORLD_DB_NAME}} > ${finalFullDBFolder}\${{env.WORLD_DB_NAME}}.sql';
+          cmd /c 'mysqldump -u root ${{env.CHAR_DB_NAME}} > ${finalFullDBFolder}\${{env.CHAR_DB_NAME}}.sql';
+          cmd /c 'mysqldump -u root ${{env.REALM_DB_NAME}} > ${finalFullDBFolder}\${{env.REALM_DB_NAME}}.sql';
+          cmd /c 'mysqldump -u root ${{env.LOGS_DB_NAME}} > ${finalFullDBFolder}\${{env.LOGS_DB_NAME}}.sql';
 
       - name: Stopping mysql server
         run: |
@@ -191,6 +201,8 @@ jobs:
       - name: Archive files
         run: |
           Compress-Archive -LiteralPath "${{env.WORK_FOLDER}}\${{env.MYSQL_FINAL_SERVER_FOLDER}}", "${{env.WORK_FOLDER}}\start-server.bat" -DestinationPath "${{github.workspace}}\${{env.PROJECT_NAME}}" -Force
+          Compress-Archive -LiteralPath "${{env.WORK_FOLDER}}\${{env.FINAL_SQL_FOLDER}}\${{env.WORLD_DB_NAME}}.sql" -DestinationPath "${{github.workspace}}\${{env.WORLD_DB_NAME}}" -Force
+          Compress-Archive -LiteralPath "${{env.WORK_FOLDER}}\${{env.FINAL_SQL_FOLDER}}" -DestinationPath "${{github.workspace}}\AllDB" -Force
 
       - name: Archive this artefact
         uses: actions/upload-artifact@v2
