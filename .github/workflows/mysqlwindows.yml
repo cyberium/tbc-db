@@ -163,7 +163,7 @@ jobs:
 
       - name: Building InstallFullDB config file
         run: |
-          $corePath=${{env.CORE_FOLDER}} -replace '\\','/'
+          $corePath="${{env.CORE_FOLDER}}" -replace '\\','/'
           $configs = "MYSQL_HOST=`"localhost`"`n"
           $configs += "WORLD_DB_NAME=`"${{env.WORLD_DB_NAME}}`"`n"
           $configs += "CHAR_DB_NAME=`"${{env.CHAR_DB_NAME}}`"`n"
