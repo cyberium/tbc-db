@@ -207,16 +207,16 @@ jobs:
         uses: actions/upload-artifact@v2
         with:
           name: MySQLServer
-          path: "${{github.workspace}}\${{env.PROJECT_NAME}}.zip"
+          path: "${{github.workspace}}\\${{env.PROJECT_NAME}}.zip"
 
       - name: Upload world database sql artifact
         uses: actions/upload-artifact@v2
         with:
           name: WorldDBSql
-          path: "${{github.workspace}}\${{env.WORLD_DB_NAME}}.zip"
+          path: "${{github.workspace}}\\${{env.WORLD_DB_NAME}}.zip"
 
       - name: Upload all db sql artifact
         uses: actions/upload-artifact@v2
         with:
           name: AllDBSql
-          path: "${{github.workspace}}\AllDatabasesSql.zip"
+          path: "${{github.workspace}}\\AllDatabasesSql.zip"
