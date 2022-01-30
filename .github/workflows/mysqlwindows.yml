@@ -183,7 +183,7 @@ jobs:
       - name: Dumping all dbs
         run: |
           $env:Path = "${{env.WORK_FOLDER}}\${{env.MYSQL_FINAL_SERVER_FOLDER}}\bin;$env:Path";
-          $finalFullDBFolder="${{env.WORK_FOLDER}}\sql"
+          $finalFullDBFolder="${{github.workspace}}\sql"
           md -Force "${finalFullDBFolder}" | Out-Null
           echo "FINAL_SQL_FOLDER=${finalFullDBFolder}" >> $env:GITHUB_ENV
           $env:MYSQL_PWD="${{env.MYSQL_DEFAULT_ROOT}}";
@@ -197,26 +197,20 @@ jobs:
           Stop-Process -Name mysqld
           Start-Sleep -s 10
 
-      - name: Archive files
-        run: |
-          Compress-Archive -LiteralPath "${{env.WORK_FOLDER}}\${{env.MYSQL_FINAL_SERVER_FOLDER}}", "${{env.WORK_FOLDER}}\start-server.bat" -DestinationPath "${{github.workspace}}\${{env.PROJECT_NAME}}" -Force
-          Compress-Archive -LiteralPath "${{env.FINAL_SQL_FOLDER}}\${{env.WORLD_DB_NAME}}.sql" -DestinationPath "${{github.workspace}}\${{env.WORLD_DB_NAME}}" -Force
-          Compress-Archive -LiteralPath "${{env.FINAL_SQL_FOLDER}}" -DestinationPath "${{github.workspace}}\AllDatabasesSql" -Force
-
       - name: Upload mysql server artifact
         uses: actions/upload-artifact@v2
         with:
-          name: MySQLServer
-          path: "${{github.workspace}}\\${{env.PROJECT_NAME}}.zip"
+          name: ${{env.EXPENSION_NAME}}-db-server
+          path: "${{github.workspace}}"
 
       - name: Upload world database sql artifact
         uses: actions/upload-artifact@v2
         with:
-          name: WorldDBSql
-          path: "${{github.workspace}}\\${{env.WORLD_DB_NAME}}.zip"
+          name: ${{env.EXPENSION_NAME}}-db-world-sql
+          path: "${{env.FINAL_SQL_FOLDER}}\\${{env.WORLD_DB_NAME}}.sql"
 
       - name: Upload all db sql artifact
         uses: actions/upload-artifact@v2
         with:
-          name: AllDBSql
-          path: "${{github.workspace}}\\AllDatabasesSql.zip"
+          name: ${{env.EXPENSION_NAME}}-db-all-sql
+          path: "${{env.FINAL_SQL_FOLDER}}"
