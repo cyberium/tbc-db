@@ -131,9 +131,6 @@ jobs:
           $DefaultConfFile | Out-File -FilePath "${{env.WORK_FOLDER}}\${{env.MYSQL_FINAL_SERVER_FOLDER}}\my.ini" -Encoding ASCII
           $BatchFile | Out-File -FilePath "${{env.WORK_FOLDER}}\start-server.bat" -Encoding ASCII
 
-#      - name: Setup tmate session
-#        uses: mxschmitt/action-tmate@v3
-
       - name: Start mysql server
         run: |
           cd ${{env.WORK_FOLDER}}
@@ -206,11 +203,14 @@ jobs:
           Compress-Archive -LiteralPath "${{env.FINAL_SQL_FOLDER}}\${{env.WORLD_DB_NAME}}.sql" -DestinationPath "${{github.workspace}}\${{env.WORLD_DB_NAME}}" -Force
           Compress-Archive -LiteralPath "${{env.FINAL_SQL_FOLDER}}" -DestinationPath "${{github.workspace}}\AllDatabasesSql" -Force
 
+      - name: Setup tmate session
+        uses: mxschmitt/action-tmate@v3
+
       - name: Archive this artefact
         uses: actions/upload-artifact@v2
         with:
           name: snapshot
           path: |
-            "${{github.workspace}}\\${{env.PROJECT_NAME}}.zip"
+            "${{github.workspace}}\${{env.PROJECT_NAME}}.zip"
             "${{github.workspace}}\${{env.WORLD_DB_NAME}}.zip"
             "${{github.workspace}}\AllDatabasesSql.zip"
