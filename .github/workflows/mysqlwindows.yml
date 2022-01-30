@@ -203,14 +203,23 @@ jobs:
           Compress-Archive -LiteralPath "${{env.FINAL_SQL_FOLDER}}\${{env.WORLD_DB_NAME}}.sql" -DestinationPath "${{github.workspace}}\${{env.WORLD_DB_NAME}}" -Force
           Compress-Archive -LiteralPath "${{env.FINAL_SQL_FOLDER}}" -DestinationPath "${{github.workspace}}\AllDatabasesSql" -Force
 
-      - name: Setup tmate session
-        uses: mxschmitt/action-tmate@v3
-
-      - name: Archive this artefact
+      - name: Upload mysql server artifact
         uses: actions/upload-artifact@v2
         with:
           name: snapshot
           path: |
             "${{github.workspace}}\${{env.PROJECT_NAME}}.zip"
+
+      - name: Upload world database sql artifact
+        uses: actions/upload-artifact@v2
+        with:
+          name: snapshot
+          path: |
             "${{github.workspace}}\${{env.WORLD_DB_NAME}}.zip"
+
+      - name: Upload all db sql artifact
+        uses: actions/upload-artifact@v2
+        with:
+          name: snapshot
+          path: |
             "${{github.workspace}}\AllDatabasesSql.zip"
