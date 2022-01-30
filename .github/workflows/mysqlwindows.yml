@@ -208,18 +208,18 @@ jobs:
         with:
           name: snapshot
           path: |
-            "${{github.workspace}}\${{env.PROJECT_NAME}}.zip"
+            "${{github.workspace}}\\${{env.PROJECT_NAME}}.zip"
 
       - name: Upload world database sql artifact
         uses: actions/upload-artifact@v2
         with:
           name: snapshot
           path: |
-            "${{github.workspace}}\${{env.WORLD_DB_NAME}}.zip"
+            "${{github.workspace}}\\${{env.WORLD_DB_NAME}}.zip"
 
       - name: Upload all db sql artifact
         uses: actions/upload-artifact@v2
         with:
           name: snapshot
           path: |
-            "${{github.workspace}}\AllDatabasesSql.zip"
+            "${{github.workspace}}\\AllDatabasesSql.zip"
