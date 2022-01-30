@@ -136,7 +136,7 @@ jobs:
           $env:Path = "${{env.WORK_FOLDER}}\${{env.MYSQL_BIN_NAME}}\bin;$env:Path";
           Start-Process cmd.exe "/c ${{env.WORK_FOLDER}}\start-server.bat"
           $count = 0
-          while(true)
+          while($true)
           {
             Start-Sleep -s 5
             mysql -uroot --connect-timeout=2 -s -e';'
