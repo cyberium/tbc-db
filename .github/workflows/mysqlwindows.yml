@@ -179,6 +179,7 @@ jobs:
         run: |
           cd ${{env.DB_FOLDER}}
           bash InstallFullDB.sh -InstallAll root ${{env.MYSQL_DEFAULT_ROOT}} DeleteAll;
+          bash InstallFullDB.sh -Backup full;
 
       - name: Dumping all dbs
         run: |
@@ -194,6 +195,7 @@ jobs:
           Compress-Archive -LiteralPath "${finalFullDBFolder}\${{env.WORLD_DB_NAME}}.sql",
           "${finalFullDBFolder}\${{env.CHAR_DB_NAME}}.sql", "${finalFullDBFolder}\${{env.REALM_DB_NAME}}.sql",
           "${finalFullDBFolder}\${{env.LOGS_DB_NAME}}.sql" -DestinationPath "${finalFullDBFolder}\${{env.EXPENSION_NAME}}-db-dump" -Force
+          Compress-Archive -LiteralPath "${{github.workspace}}\backups\*" -DestinationPath "${finalFullDBFolder}\${{env.EXPENSION_NAME}}-db-backups"
 
       - name: Stopping mysql server
         run: |
