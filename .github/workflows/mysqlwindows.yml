@@ -191,6 +191,9 @@ jobs:
           mysqldump -u root ${{env.CHAR_DB_NAME}} > "${finalFullDBFolder}\${{env.CHAR_DB_NAME}}.sql";
           mysqldump -u root ${{env.REALM_DB_NAME}} > "${finalFullDBFolder}\${{env.REALM_DB_NAME}}.sql";
           mysqldump -u root ${{env.LOGS_DB_NAME}} > "${finalFullDBFolder}\${{env.LOGS_DB_NAME}}.sql";
+          Compress-Archive -LiteralPath "${finalFullDBFolder}\${{env.WORLD_DB_NAME}}.sql",
+          "${finalFullDBFolder}\${{env.CHAR_DB_NAME}}.sql", "${finalFullDBFolder}\${{env.REALM_DB_NAME}}.sql",
+          "${finalFullDBFolder}\${{env.LOGS_DB_NAME}}.sql" -DestinationPath "${finalFullDBFolder}\${{env.EXPENSION_NAME}}-db-dump" -Force
 
       - name: Stopping mysql server
         run: |
@@ -214,3 +217,16 @@ jobs:
         with:
           name: ${{env.EXPENSION_NAME}}-db-all-sql
           path: "${{env.FINAL_SQL_FOLDER}}\\*"
+
+      - name: Upload to prerelease
+        uses: "marvinpinto/action-automatic-releases@latest"
+        with:
+          repo_token: "${{ secrets.GITHUB_RELEASE_TOKEN }}"
+          automatic_release_tag: "${{env.EXPENSION_NAME}}-db_latest"
+          prerelease: true
+          title: "Development Build"
+          files: |
+            "${{env.FINAL_SQL_FOLDER}}\${{env.WORLD_DB_NAME}}.sql"
+            "${{env.FINAL_SQL_FOLDER}}\${{env.CHAR_DB_NAME}}.sql"
+            "${{env.FINAL_SQL_FOLDER}}\${{env.REALM_DB_NAME}}.sql"
+            "${{env.FINAL_SQL_FOLDER}}\${{env.LOGS_DB_NAME}}.sql"
