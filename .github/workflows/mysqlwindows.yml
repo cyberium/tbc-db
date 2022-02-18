@@ -221,7 +221,7 @@ jobs:
         uses: actions/upload-artifact@v2
         with:
           name: ${{env.EXPENSION_NAME}}-all-backups
-          path: "${{github.workspace}}\\backups\\*"
+          path: "${{env.DB_FOLDER}}\\backups\\*"
 
       - name: Upload to prerelease
         uses: "marvinpinto/action-automatic-releases@latest"
