@@ -54,6 +54,7 @@ MYSQL_PORT_DEFAULT="3306"
 MYSQL_USERNAME_DEFAULT="mangos"
 MYSQL_PASSWORD_DEFAULT="mangos"
 MYSQL_USERIP_DEFAULT="localhost"
+MYSQL_COLSTAT_DEFAULT="" # important to avoid issue with mysqldump using other db than OracleMySQL 8>
 WORLD_DB_NAME_DEFAULT="${EXPENSION_LC}mangos"
 REALM_DB_NAME_DEFAULT="${EXPENSION_LC}realmd"
 CHAR_DB_NAME_DEFAULT="${EXPENSION_LC}characters"
@@ -72,6 +73,7 @@ MYSQL_PORT="${MYSQL_PORT_DEFAULT}"
 MYSQL_USERNAME="${MYSQL_USERNAME_DEFAULT}"
 MYSQL_PASSWORD="${MYSQL_PASSWORD_DEFAULT}"
 MYSQL_USERIP="${MYSQL_USERIP_DEFAULT}"
+MYSQL_COLSTAT="${MYSQL_COLSTAT_DEFAULT}"
 WORLD_DB_NAME="${WORLD_DB_NAME_DEFAULT}"
 REALM_DB_NAME="${REALM_DB_NAME_DEFAULT}"
 CHAR_DB_NAME="${CHAR_DB_NAME_DEFAULT}"
@@ -867,6 +869,16 @@ function check_dbs_accessibility()
       echo -ne "\033[0K\r"
       echo -ne "                                                                    "
       echo -ne "\033[0K\r"
+    fi
+  fi
+
+  local mysqldumpInfo=$("$MYSQL_DUMP_PATH" --version)
+  local mysqlOraReg="MySQL Community Server"
+  MYSQL_COLSTAT=""
+  if [[ $mysqldumpInfo =~ $mysqlOraReg ]]; then
+    local mysqlVerReg="Ver 8.[0-9]+\.[0-9]+"
+    if [[ $mysqldumpInfo =~ $mysqlVerReg ]]; then
+      MYSQL_COLSTAT=" --column-statistics=0"
     fi
   fi
 
@@ -2110,7 +2122,7 @@ function backup_create()
 
   echo -ne "> Dumping $dbname ... "
   export MYSQL_PWD="$MYSQL_PASSWORD"
-  ERRORS=$("$MYSQL_DUMP_PATH" -u"$MYSQL_USERNAME" -h"$MYSQL_HOST" -P"$MYSQL_PORT" -B ${dbname} --quick --single-transaction --compress --order-by-primary --column-statistics=0 --result-file="${filename}" 2>&1)
+  ERRORS=$("$MYSQL_DUMP_PATH" -u"$MYSQL_USERNAME" -h"$MYSQL_HOST" -P"$MYSQL_PORT" -B ${dbname} --quick --single-transaction --compress --order-by-primary${MYSQL_COLSTAT} --result-file="${filename}" 2>&1)
   if [[ $? != 0 ]]; then
     echo "FAILED!"
     echo ">>> $ERRORS"
@@ -2711,6 +2723,7 @@ fi
 
 if [[ "$1" = "-Backup" ]]; then
   auto_script_backup $2
+  exit 0
 fi
 
 # check if user only want to install world db using config

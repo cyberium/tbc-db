@@ -169,8 +169,8 @@ jobs:
           $configs += "MYSQL_USERNAME=`"mangos`"`n"
           $configs += "MYSQL_PASSWORD=`"mangos`"`n"
           $configs += "CORE_PATH=`"${corePath}`"`n"
-          $configs += "MYSQL_PATH=`"mysql`"`n"
-          $configs += "MYSQL_DUMP_PATH=`"mysqldump`"`n"
+          $configs += "MYSQL_PATH=`"${{env.MYSQL_FINAL_SERVER_FOLDER}}\bin\mysql`"`n"
+          $configs += "MYSQL_DUMP_PATH=`"${{env.MYSQL_FINAL_SERVER_FOLDER}}\bin\mysqldump`"`n"
           $configs += "DEV_UPDATES=`"NO`"`n"
           $configs += "LOCALES=`"YES`"`n"
           $configs += "FORCE_WAIT=`"NO`"`n"
@@ -193,10 +193,6 @@ jobs:
           mysqldump -u root ${{env.CHAR_DB_NAME}} > "${finalFullDBFolder}\${{env.CHAR_DB_NAME}}.sql";
           mysqldump -u root ${{env.REALM_DB_NAME}} > "${finalFullDBFolder}\${{env.REALM_DB_NAME}}.sql";
           mysqldump -u root ${{env.LOGS_DB_NAME}} > "${finalFullDBFolder}\${{env.LOGS_DB_NAME}}.sql";
-          Compress-Archive -LiteralPath "${finalFullDBFolder}\${{env.WORLD_DB_NAME}}.sql",
-          "${finalFullDBFolder}\${{env.CHAR_DB_NAME}}.sql", "${finalFullDBFolder}\${{env.REALM_DB_NAME}}.sql",
-          "${finalFullDBFolder}\${{env.LOGS_DB_NAME}}.sql" -DestinationPath "${finalFullDBFolder}\${{env.EXPENSION_NAME}}-db-dump" -Force
-          Compress-Archive -LiteralPath "${{github.workspace}}\backups\*" -DestinationPath "${finalFullDBFolder}\${{env.EXPENSION_NAME}}-db-backups"
 
       - name: Stopping mysql server
         run: |
@@ -220,6 +216,12 @@ jobs:
         with:
           name: ${{env.EXPENSION_NAME}}-db-all-sql
           path: "${{env.FINAL_SQL_FOLDER}}\\*"
+
+      - name: Upload all backup db sql artifact
+        uses: actions/upload-artifact@v2
+        with:
+          name: ${{env.EXPENSION_NAME}}-all-backups
+          path: "${{github.workspace}}\backups\*"
 
       - name: Upload to prerelease
         uses: "marvinpinto/action-automatic-releases@latest"
