@@ -170,6 +170,7 @@ jobs:
           $configs += "MYSQL_PASSWORD=`"mangos`"`n"
           $configs += "CORE_PATH=`"${corePath}`"`n"
           $configs += "MYSQL_PATH=`"mysql`"`n"
+          $configs += "MYSQL_DUMP_PATH=`"mysqldump`"`n"
           $configs += "DEV_UPDATES=`"NO`"`n"
           $configs += "LOCALES=`"YES`"`n"
           $configs += "FORCE_WAIT=`"NO`"`n"
