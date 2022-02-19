@@ -223,15 +223,11 @@ jobs:
           name: ${{env.EXPENSION_NAME}}-all-backups
           path: "${{env.DB_FOLDER}}\\backups\\*"
 
-      - name: Upload to prerelease
-        uses: "marvinpinto/action-automatic-releases@latest"
-        with:
-          repo_token: "${{ secrets.GITHUB_RELEASE_TOKEN }}"
-          automatic_release_tag: "${{env.EXPENSION_NAME}}-db_latest"
-          prerelease: true
-          title: "Development Build"
-          files: |
-            "${{env.FINAL_SQL_FOLDER}}\${{env.WORLD_DB_NAME}}.sql"
-            "${{env.FINAL_SQL_FOLDER}}\${{env.CHAR_DB_NAME}}.sql"
-            "${{env.FINAL_SQL_FOLDER}}\${{env.REALM_DB_NAME}}.sql"
-            "${{env.FINAL_SQL_FOLDER}}\${{env.LOGS_DB_NAME}}.sql"
+      - name: Do pre-release
+      - uses: release-drafter/release-drafter@v5
+        # (Optional) specify config name to use, relative to .github/. Default: release-drafter.yml
+        # with:
+        #   config-name: my-config.yml
+        #   disable-autolabeler: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.PUSH_RELEASE_TOKEN }}
