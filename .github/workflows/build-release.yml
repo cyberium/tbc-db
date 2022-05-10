@@ -94,7 +94,7 @@ jobs:
           $projectNames = "${{github.repository}}".Split("/")[1]
           $expension="${projectNames}".Split("-")[0]
           echo "LAST_BACKUP_ADR=https://github.com/cmangos/${expension}-db/releases/download/latest/${expension}-all-backups.tar.gz" >> $env:GITHUB_ENV
-          echo "CORE_REPO=cmangos\mangos-${expension}" >> $env:GITHUB_ENV
+          echo "CORE_REPO=cmangos//mangos-${expension}" >> $env:GITHUB_ENV
           echo "CORE_FOLDER=${{github.workspace}}\mangos-${expension}" >> $env:GITHUB_ENV
           echo "DB_FOLDER=${{github.workspace}}\${expension}-db" >> $env:GITHUB_ENV
           echo "EXPENSION_NAME=${expension}" >> $env:GITHUB_ENV
