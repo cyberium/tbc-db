@@ -85,7 +85,6 @@ jobs:
 
   build:
     runs-on: windows-2022
-    needs: build-check
 
     steps:
       - name: Set environmental variables
@@ -226,17 +225,10 @@ jobs:
             $count = $count + 1
           }
 
-      - name: Download last backup file
-        run: |
-          cd "${{env.DB_FOLDER}}\backups"
-          curl -L ${{env.LAST_BACKUP_ADR}} -o all-backups.tar.gz
-          tar -xzvf all-backups.tar.gz
-
       - name: Build ${{env.EXPENSION_NAME}}
         run: |
           cd "${{env.DB_FOLDER}}"
-          bash InstallFullDB.sh -CreateAllDBandUser root cmangos DeleteAll
-          bash InstallFullDB.sh -Restore all-databases false
+          bash InstallFullDB.sh -InstallAll root cmangos DeleteAll
 
       - name: Dumping all dbs
         run: |
@@ -276,6 +268,7 @@ jobs:
     runs-on: ubuntu-20.04
     needs:
       - build-check
+      - build
     if: failure()
 
     steps:
