@@ -84,7 +84,7 @@ jobs:
           target_commitish: ${{ github.event.before }}
 
   build:
-    runs-on: windows-2019
+    runs-on: windows-2022
     needs: build-check
 
     steps:
